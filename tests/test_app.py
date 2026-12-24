@@ -1,5 +1,3 @@
-#!/usr/bin/env python
-
 import os
 import sys
 
@@ -34,6 +32,9 @@ DATABASES = {
         "NAME": os.path.join(BASE_DIR, "db.sqlite3"),
     }
 }
+
+# Same primary key on every Django version: the default changed in 6.0
+DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
 USE_TZ = False
 

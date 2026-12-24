@@ -1,4 +1,3 @@
-import django
 from django.db import DEFAULT_DB_ALIAS, connections
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.writer import MigrationWriter
@@ -22,18 +21,15 @@ def as_string_with_sql_annotations(self, *args, **kwargs):
     if allowed_engines and connection.vendor not in allowed_engines:
         raise Exception(
             "You are not allowed to generate migrations files "
-            "with the DB engine '%s'. Please use an engine among "
-            "the following list: %s"
-            % (
+            "with the DB engine '{}'. Please use an engine among "
+            "the following list: {}".format(
                 connection.vendor,
                 ", ".join(allowed_engines),
             )
         )
 
     content = self._original_as_string(*args, **kwargs)
-    assert (
-        "\nclass Migration" in content
-    ), "couldn't find 'class Migration' in migration content"
+    assert "\nclass Migration" in content, "couldn't find 'class Migration' in migration content"
 
     # write migration un-processed so the executor can find/read it
     with open(self.path, "w") as f:
@@ -44,19 +40,11 @@ def as_string_with_sql_annotations(self, *args, **kwargs):
     app_label = self.migration.app_label
     migration_name = self.migration.name
     plan = [(executor.loader.graph.nodes[(app_label, migration_name)], False)]
-
-    if django.VERSION < (3, 1):
-        collector = executor
-    else:
-        collector = executor.loader
-
-    sql_statements = collector.collect_sql(plan)
+    sql_statements = executor.loader.collect_sql(plan)
 
     # amend content that will be written to disk
-    comment = "\n".join("# %s" % stmt for stmt in sql_statements)
-    comment = "# Generated SQL code ({}):\n#\n{}\n#\n".format(
-        connection.vendor, comment
-    )
+    comment = "\n".join(f"# {stmt}" for stmt in sql_statements)
+    comment = f"# Generated SQL code ({connection.vendor}):\n#\n{comment}\n#\n"
 
     # check rules
     rules = get_setting("RULES")
@@ -73,7 +61,7 @@ def as_string_with_sql_annotations(self, *args, **kwargs):
 
     content = content.replace(
         "\nclass Migration",
-        "\n%sclass Migration" % comment,
+        f"\n{comment}class Migration",
     )
 
     return content

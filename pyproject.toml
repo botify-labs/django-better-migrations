@@ -1,48 +1,82 @@
-[tool.poetry]
-name = "django-better-migrations"
-version = "0.0.0"
-description = "Adds SQL Output and a Rules system to Django Migrations"
-authors = ["Jean-Baptiste Barth <jeanbaptiste.barth@gmail.com>", "Joachim Jablon <joachim@botify.com>", "Stephane Chi <stephane.chi@botify.com>"]
-license = "MIT"
-readme = "README.md"
-packages = [{include = "django_better_migrations"}]
-repository = "http://github.com/botify-labs/django-better-migrations"
-classifiers = [
-  "Development Status :: 4 - Beta",
-  "Topic :: Database",
-  "Framework :: Django",
-  "Framework :: Django :: 2.2",
-  "Framework :: Django :: 3.0",
-  "Framework :: Django :: 3.1",
-  "Framework :: Django :: 3.2",
-  "Framework :: Django :: 4.0",
-  "Framework :: Django :: 4.1",
-]
-
-[tool.poetry.dependencies]
-python = "^3.7"
-django = "*"
-
-
-[tool.poetry.group.dev.dependencies]
-freezegun = "*"
-pytest = "*"
-pytest-django = "*"
-sure = "*"
-black = "*"
-isort = "*"
-
 [build-system]
-requires = ["poetry-core", "poetry-dynamic-versioning"]
-build-backend = "poetry_dynamic_versioning.backend"
+requires = ["hatchling", "uv-dynamic-versioning"]
+build-backend = "hatchling.build"
 
-[tool.poetry-dynamic-versioning]
-enable = true
+[project]
+name = "django-better-migrations"
+dynamic = ["version"]
+description = "Adds SQL Output and a Rules system to Django Migrations"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Jean-Baptiste Barth", email = "jeanbaptiste.barth@gmail.com" },
+    { name = "Joachim Jablon", email = "joachim@botify.com" },
+    { name = "Stephane Chi", email = "stephane.chi@botify.com" },
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Topic :: Database",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
+requires-python = ">=3.11"
+dependencies = ["django>=5.2"]
+
+[project.urls]
+Repository = "https://github.com/botify-labs/django-better-migrations"
+
+[dependency-groups]
+dev = [
+    "black", # Django runs it on the migrations it generates, and the test snapshot expects that
+    "django-upgrade",
+    "freezegun",
+    "prek",
+    "pytest",
+    "pytest-cov",
+    "pytest-django",
+    "ruff",
+    "zizmor",
+]
+django-5-2 = ["django==5.2.*"]
+django-6-0 = ["django==6.0.*; python_version >= '3.12'"]
+django-6-1 = ["django==6.1.*; python_version >= '3.12'"]
+
+[tool.hatch.version]
+source = "uv-dynamic-versioning"
+
+[tool.hatch.build.targets.sdist]
+include = ["django_better_migrations"]
+
+[tool.uv-dynamic-versioning]
 pattern = "default-unprefixed"
 
-[tool.black]
-force-exclude = '''
-(
-  tests/snapshots/.*
-)
-'''
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
+exclude-newer = "5 days"
+conflicts = [
+    [{ group = "django-5-2" }, { group = "django-6-0" }, { group = "django-6-1" }],
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.test_app"
+addopts = ["-vv", "--strict-markers", "-rfE"]
+testpaths = ["tests"]
+filterwarnings = ["error::PendingDeprecationWarning", "error::DeprecationWarning"]
+
+[tool.coverage.run]
+relative_files = true
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["tests/snapshots"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP"] # pycodestyle, Pyflakes, isort, pyupgrade
