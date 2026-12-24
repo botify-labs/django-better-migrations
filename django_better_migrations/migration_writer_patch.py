@@ -43,7 +43,7 @@ def as_string_with_sql_annotations(self, *args, **kwargs):
     sql_statements = executor.loader.collect_sql(plan)
 
     # amend content that will be written to disk
-    comment = "\n".join(f"# {stmt}" for stmt in sql_statements)
+    comment = "\n".join(f"# {line}" for stmt in sql_statements for line in stmt.splitlines())
     comment = f"# Generated SQL code ({connection.vendor}):\n#\n{comment}\n#\n"
 
     # check rules
