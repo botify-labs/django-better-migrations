@@ -1,47 +1,48 @@
-# See https://pre-commit.com for more information
-# See https://pre-commit.com/hooks.html for more hooks
+exclude: ^tests/snapshots/ # compared with what Django generates
 repos:
-- repo: https://github.com/pre-commit/pre-commit-hooks
-  rev: v4.4.0
-  hooks:
-  - id: trailing-whitespace
-  - id: end-of-file-fixer
-  - id: check-yaml
-  - id: check-added-large-files
-
-- repo: https://github.com/psf/black
-  rev: "23.3.0"
-  hooks:
-  - id: black
-    exclude: "tests/snapshots/"
-
-- repo: https://github.com/PyCQA/isort
-  rev: "5.12.0"
-  hooks:
-  - id: isort
-    exclude: "tests/snapshots/"
-
-- repo: https://github.com/PyCQA/flake8
-  rev: "6.0.0"
-  hooks:
-  - id: flake8
-    exclude: "tests/snapshots/"
-
-- repo: https://github.com/asottile/pyupgrade
-  rev: "v3.4.0"
-  hooks:
-  - id: pyupgrade
-    args: [ --py37-plus ]
-    exclude: "tests/snapshots/"
-
-- repo: https://github.com/adamchainz/django-upgrade
-  rev: "1.13.0"
-  hooks:
-  - id: django-upgrade
-    args: [--target-version, "2.2"]
-    exclude: "tests/snapshots/"
-
-- repo: https://github.com/floatingpurr/sync_with_poetry
-  rev: 1.0.0
-  hooks:
-  - id: sync_with_poetry
+  - repo: builtin
+    hooks:
+      - id: check-case-conflict
+      - id: check-json
+      - id: check-toml
+      - id: check-yaml
+      - id: check-executables-have-shebangs
+      - id: check-shebang-scripts-are-executable
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: mixed-line-ending
+  - repo: local
+    hooks:
+      - id: django-upgrade
+        name: django-upgrade
+        entry: uv run --group dev django-upgrade --target-version 5.2
+        language: system
+        types: [python]
+        require_serial: true
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --group dev ruff check --force-exclude --fix --show-fixes
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --group dev ruff format --force-exclude
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
+      - id: uv-lock
+        name: uv lock
+        entry: env UV_FROZEN=false uv lock
+        language: system
+        files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
+        pass_filenames: false
+      - id: zizmor
+        name: zizmor
+        entry: uv run --group dev zizmor --no-progress --persona=auditor --fix=all
+        language: system
+        types: [yaml]
+        files: (\.github/(workflows/.*|dependabot\.ya?ml))|(action\.ya?ml)$
+        require_serial: true

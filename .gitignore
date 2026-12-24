@@ -1,6 +1,4 @@
-*.egg-info
-.coverage
-.pytest_cache/
-.tox
-build
+.venv
+__pycache__
+.coverage*
 dist
